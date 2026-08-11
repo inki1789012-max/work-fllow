@@ -843,7 +843,7 @@
     const response = await fetch("/api/generate", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({ prompt, max_tokens: 4200 })
+      body: JSON.stringify({ prompt, max_tokens: 6000 })
     });
     const data = await response.json();
     if(!response.ok){ throw new Error(data.error || ('요청 실패 (status '+response.status+')')); }
@@ -851,7 +851,41 @@
     if(!textBlock) throw new Error('응답에서 텍스트를 찾을 수 없습니다.');
     let clean = textBlock.text.trim();
     clean = clean.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'');
-    return JSON.parse(clean);
+    try{
+      return JSON.parse(clean);
+    }catch(parseErr){
+      // 응답이 중간에 잘린 경우(Unterminated) 최대한 살려서 파싱 시도
+      const salvaged = trySalvageJSON(clean);
+      if(salvaged) return salvaged;
+      throw new Error('AI 응답이 너무 길어 중간에 잘렸어요. 입력 항목을 조금 줄이거나 다시 생성해보세요.');
+    }
+  }
+  // 잘린 JSON을 닫아서 최대한 복구 (열린 문자열/괄호를 닫음)
+  function trySalvageJSON(s){
+    let str = s;
+    // 마지막에 열린 채로 끝난 문자열이 있으면 잘라내기
+    // 뒤에서부터 완결되지 않은 조각을 제거하기 위해 마지막 쉼표/닫힘 지점까지만 사용
+    const lastCurly = str.lastIndexOf('}');
+    const lastSquare = str.lastIndexOf(']');
+    const cut = Math.max(lastCurly, lastSquare);
+    if(cut > 0) str = str.slice(0, cut+1);
+    // 열린 괄호 수만큼 닫아주기
+    let open = 0, openArr = 0, inStr = false, esc = false;
+    for(let i=0;i<str.length;i++){
+      const c = str[i];
+      if(esc){ esc = false; continue; }
+      if(c === '\\'){ esc = true; continue; }
+      if(c === '"') inStr = !inStr;
+      if(inStr) continue;
+      if(c === '{') open++;
+      else if(c === '}') open--;
+      else if(c === '[') openArr++;
+      else if(c === ']') openArr--;
+    }
+    if(inStr) str += '"';
+    while(openArr>0){ str += ']'; openArr--; }
+    while(open>0){ str += '}'; open--; }
+    try{ return JSON.parse(str); }catch(e){ return null; }
   }
 
   function splitList(str){ return str ? str.split(',').map(s=>s.trim()).filter(Boolean) : []; }
