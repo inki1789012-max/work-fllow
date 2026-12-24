@@ -95,25 +95,20 @@
   .result-empty p{ font-size:12.5px; line-height:1.6; margin:0; }
   .skel{ display:inline-block; height:1em; background:linear-gradient(90deg, #EDE9DB 25%, #F5F2E6 50%, #EDE9DB 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:3px; }
 
-  /* ---------- 후킹멘트 생성기 ---------- */
-  .hook-toolbar{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
-  .hook-cat{ background:var(--white); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
-  .hook-cat-head{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--forest); color:#fff; }
-  .hook-cat-head .hc-emoji{ font-size:16px; }
-  .hook-cat-head .hc-name{ font-size:13.5px; font-weight:700; }
-  .hook-cat-head .hc-desc{ font-size:11px; color:rgba(255,255,255,.7); margin-left:auto; }
-  .hook-cat-body{ padding:8px; }
-  .hook-line{ display:flex; align-items:flex-start; gap:10px; padding:11px 12px; border-radius:6px; }
-  .hook-line:hover{ background:var(--paper); }
-  .hook-line + .hook-line{ border-top:1px solid var(--line); }
-  .hook-line .hl-text{ flex:1; font-size:14px; color:var(--ink); line-height:1.5; font-weight:600; }
-  .hook-line .hl-sub{ display:block; font-size:12px; color:var(--sage); font-weight:400; margin-top:3px; }
-  .hook-line .hl-copy{ flex-shrink:0; font-family:inherit; font-size:10.5px; background:none; border:1px solid var(--line); border-radius:4px; padding:4px 10px; cursor:pointer; color:var(--sage); }
-  .hook-line .hl-copy:hover{ background:var(--forest); color:#fff; border-color:var(--forest); }
-  .hook-line .hl-copy.copied{ background:var(--good); color:#fff; border-color:var(--good); }
-  .hook-copyall{ width:100%; background:var(--white); border:1px solid var(--forest); color:var(--forest); border-radius:6px; padding:11px; font-size:12.5px; font-weight:600; cursor:pointer; margin-bottom:16px; }
-  .hook-copyall:hover{ background:var(--forest); color:#fff; }
-  .hook-copyall.copied{ background:var(--good); border-color:var(--good); color:#fff; }
+  /* ---------- 후킹멘트 생성기 (스토리 블록) ---------- */
+  .hook-note{ background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.4); border-radius:6px; padding:10px 14px; font-size:12px; color:#7a5d00; line-height:1.6; margin-bottom:18px; }
+  .story-block{ background:var(--white); border:1px solid var(--line); border-radius:8px; margin-bottom:16px; overflow:hidden; }
+  .story-head{ display:flex; align-items:center; gap:10px; padding:11px 16px; background:var(--forest); color:#fff; }
+  .story-head .sb-angle{ font-size:12.5px; font-weight:700; }
+  .story-head .sb-title{ font-size:11.5px; color:rgba(255,255,255,.72); }
+  .story-head .sb-copy{ margin-left:auto; flex-shrink:0; font-family:inherit; font-size:11px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); border-radius:5px; padding:5px 14px; cursor:pointer; color:#fff; font-weight:600; }
+  .story-head .sb-copy:hover{ background:#fff; color:var(--forest); }
+  .story-head .sb-copy.copied{ background:var(--good); border-color:var(--good); color:#fff; }
+  .story-body{ padding:24px 26px; text-align:center; }
+  .story-body .sb-line{ font-size:15px; color:var(--ink); line-height:1.75; font-weight:500; }
+  .story-body .sb-gap{ height:14px; }
+  .story-body .em-red{ color:var(--persimmon); font-weight:800; }
+  .story-body .em-ul{ text-decoration:underline; text-underline-offset:3px; font-weight:700; }
   @keyframes shimmer{ 0%{ background-position:200% 0;} 100%{ background-position:-200% 0;} }
 
   /* ---------------- DETAIL PAGE PREVIEW (실제 포맷 반영) ---------------- */
@@ -891,7 +886,7 @@
             <div style="text-align:center; padding:60px 20px; color:var(--sage);">
               <div style="font-size:40px; margin-bottom:14px;">🔥</div>
               <div style="font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px;">왼쪽에 상품 정보를 넣고 생성을 눌러보세요</div>
-              <div style="font-size:13px; line-height:1.7;">실제 잘 팔리는 상세페이지 구조에 맞춰<br>보장선언 · 단언형 · 도발형 · 질문형 · 숫자강조 · 비교형 · 클로징<br>후킹멘트를 카테고리별로 쏟아냅니다.</div>
+              <div style="font-size:13px; line-height:1.7;">이 상품을 소비자가 왜 사는지 파악해서,<br>감동과 비교우위가 담긴 스토리텔링 블록을<br>상황별로 여러 개 만들어줍니다. 복붙만 하면 돼요.</div>
             </div>
           </div>
           <div id="h-page" style="display:none;"></div>
@@ -2715,24 +2710,13 @@ ${field.schema}`;
     });
   })();
 
-  // ---------- 후킹멘트 생성기 (NEW) ----------
+  // ---------- 후킹멘트 생성기 (스토리텔링 블록) ----------
   (function(){
     const btn = document.getElementById('h-runBtn');
     const errBox = document.getElementById('h-errorBox');
     const empty = document.getElementById('h-empty');
     const page = document.getElementById('h-page');
     if(!btn) return;
-
-    // 카테고리 정의 (순서 = 화면 표시 순서)
-    const CATS = [
-      { key:'guarantee', emoji:'🛡️', name:'보장 선언형', desc:'자신감으로 신뢰 확보' },
-      { key:'price_defense', emoji:'💰', name:'가격 방어형', desc:'비싼 이유를 납득시킴' },
-      { key:'value', emoji:'✨', name:'가치 설득형', desc:'싼 게 다가 아니다' },
-      { key:'assertive', emoji:'🔥', name:'도발·단언형', desc:'확신으로 밀어붙임' },
-      { key:'question', emoji:'❓', name:'질문형 훅', desc:'공감·불편 자극' },
-      { key:'number', emoji:'🔢', name:'숫자 강조형', desc:'구체적 수치로 신뢰' },
-      { key:'closing', emoji:'🎯', name:'비교·클로징', desc:'마지막 결정타' },
-    ];
 
     function readInputs(){
       return {
@@ -2747,7 +2731,18 @@ ${field.schema}`;
     }
 
     function buildPrompt(inp){
-      return `너는 국내 농수산물 온라인몰의 최고 수준 상세페이지 후킹 카피라이터야. 후킹멘트는 고객의 구매 전환에 결정적 영향을 주는 가장 중요한 요소야. 아래 상품 정보로, 실제로 잘 팔리는 상세페이지에 바로 넣을 수 있는 강력한 후킹멘트를 카테고리별로 만들어줘.
+      return `너는 국내 농수산물 온라인몰의 최고 수준 상세페이지 카피라이터야. 지금 만들 것은 "소비자가 읽으면서 마음이 움직여 사고 싶어지는, 감동과 비교우위가 담긴 스토리텔링 후킹 블록"이야. 짧은 헤드라인이 아니라, 아래 예시처럼 여러 줄로 흐르는 완성된 본문 블록이어야 해.
+
+[참고할 실제 성공 사례의 느낌]
+- 계란: "매일 먹는 음식일수록 품질의 기준은 더 높아야 한다고 생각했습니다 / 누구나 '최고'라 말하지만, 우리 아이가 먹는다면 기준은 달라야 합니다 / 남들에겐 특별함이지만 우리에겐 기본일 뿐입니다" (감성·신뢰)
+- 새우: "냉동 새우는 익혀 먹는 것, 그렇게만 아셨나요? / 잡은 즉시 급속 냉동한 새우는 해동하면 투명하게 탱탱한 속살이 올라와 회로 먹을 수 있습니다" (신선도·날것 가능)
+- 고구마: "베어 물었을 때 꿀처럼 번지는 단맛, 그 차이는 수확 후에 결정됩니다 / 40일 저온 숙성으로 전분이 당으로 바뀌어 꿀이 고이는 꿀고구마가 됩니다" (당도·식감)
+
+[가장 중요한 원칙]
+제품마다 소비자가 열광하는 포인트가 다르다. 그 포인트를 정확히 짚어서 공략해야 한다.
+- 먼저 이 상품(${inp.name}, 품목: ${inp.category})을 소비자가 "왜 사는지, 뭘 제일 중요하게 보는지"를 스스로 판단해.
+  (예: 수산 횟감류→신선도·날것 가능, 고구마→당도·촉촉함, 계란→안전·아이, 정육→등급·마블링·육즙, 과일→당도·아삭함, 냉면 등 가공→면발·육수 등)
+- 그 "소비자가 진짜 꽂히는 포인트"를 중심으로 감동 스토리를 써. 고구마에 안전검사를 들이대는 식의 어긋난 소구는 하지 마.
 
 [상품 정보]
 상품명: ${inp.name}
@@ -2758,72 +2753,62 @@ ${field.schema}`;
 가격: ${inp.price||'미기재'}
 왜 더 비싼가 / 품질 근거: ${inp.priceDefense||'미기재'}
 
-[작성 원칙]
-- 고객이 "지금 당장 사고 싶다"는 마음이 들도록, 감정을 자극하면서도 구체적 근거로 확신을 줘.
-- 입력된 사실(특징·수치·근거)만 활용하고, 없는 수치·인증·순위를 지어내지 마. 다만 표현은 카피라이터처럼 강하고 매력적으로.
-- 과장광고성 절대표현("무조건 최고", "100% 세계최고")은 피하되, 자신감 있는 단정형 어조는 적극 사용해.
-- 각 멘트는 그 자체로 상세페이지 소제목·배너로 바로 쓸 수 있게 완결성 있게.
+[작성 규칙]
+- 각 블록은 3~6개의 짧은 문장/구절로 이뤄진 완성된 스토리. 줄바꿈으로 호흡을 끊어줘(실제 상세페이지는 한 줄씩 짧게 끊어 보여줌).
+- 입력된 사실(특징·수치·근거)만 활용하고 없는 수치·인증은 지어내지 마. 다만 표현은 감성적이고 설득력 있게 풀어써.
+- "비교우위"는 겸손하게 뒤집는 고급 기법을 써: "남들은 특별하다지만 우리에겐 기본", "지나쳐도 되는데 우리는 타협 안 했다", "싸게 파는 것과는 애초에 다른 물건" 식.
+- 각 블록에서 가장 핵심이 되는 구절은 강조 표시해: 아주 강한 핵심은 **별 세 개로 감싸** (예: ***회로 먹을 수 있는 새우***), 밑줄 강조는 밑줄로 감싸 (예: __고객께 드리는 약속입니다__). 한 블록에 강조는 1~3군데만.
+- 과장광고성 절대표현("무조건 최고","100% 세계최고")은 피하되, 자신감 있는 단정형 어조는 적극 사용.
 
-[특히 중요 — 가격 방어형 / 가치 설득형]
-"왜 더 비싼가 / 품질 근거"가 입력되어 있으면, 이걸 근거로 "싸다고 좋은 게 아니다"를 설득하는 후킹을 강하게 만들어줘. 예: 고구마가 남들은 5천원인데 우리는 8천원이면 → "5천원 고구마와 8천원 고구마, 뭐가 다를까요?" → "고구마도 당도·숙성이 천차만별입니다. 측정 없이 섞어 파는 것과, 16브릭스 이상만 골라낸 것은 애초에 다른 상품입니다." 식으로, 가격 비교를 품질 가치 프레임으로 전환시켜. 근거가 미기재면 이 두 카테고리는 품목 특성상 일반적으로 품질 차이가 나는 지점을 활용해 작성하되 구체적 수치는 지어내지 마.
+[출력 — 상황별로 여러 개]
+아래 각도로 서로 다른 블록을 만들어줘. 이 상품에 어울리는 각도를 골라 총 5~6개. 품목에 안 맞는 각도는 빼도 돼.
+1. 감성·공감형 (왜 이 품질을 고집하는지, 누구를 위한 건지)
+2. 핵심 강점형 (이 품목 최대 셀링포인트 — 신선도/당도/등급 등)
+3. 감각·맛 묘사형 (먹는 순간을 생생하게 그려 침이 고이게)
+4. 비교우위·가격방어형 (싼 것과 뭐가 다른지)
+5. 정성·과정형 (과하다 싶을 만큼의 정성 = 신뢰)
+6. 안전·신뢰형 (검사/인증 — 해당될 때만)
 
-아래 JSON 형식으로만 응답해. 다른 설명이나 코드블록 표시 없이 순수 JSON만:
+아래 JSON 형식으로만 응답해. 다른 설명이나 코드블록 없이 순수 JSON만:
 {
-  "guarantee": [{"text":"보장 선언 후킹 (15~30자, 자신감 있게)","sub":"뒷받침 한 줄 (25~45자)"}],
-  "price_defense": [{"text":"가격이 비싼 이유를 납득시키는 후킹 (15~35자, 질문형/대비형 환영)","sub":"왜 비싼지 구체적 근거 한 줄 (30~55자)"}],
-  "value": [{"text":"'싸다고 다가 아니다'를 설득하는 후킹 (15~35자)","sub":"품질이 곧 가치임을 설명하는 한 줄 (30~55자)"}],
-  "assertive": [{"text":"도발·단언형 후킹 (15~30자, '말로만 안 합니다' 류)","sub":"뒷받침 한 줄 (25~45자)"}],
-  "question": [{"text":"공감·불편을 자극하는 질문형 후킹 (15~30자)","sub":"그 질문에 대한 해결 암시 한 줄 (25~45자)"}],
-  "number": [{"text":"구체적 숫자를 강조한 후킹 (15~30자)","sub":"그 숫자의 의미 한 줄 (25~45자)"}],
-  "closing": [{"text":"구매 직전 결정타 클로징 후킹 (15~35자)","sub":"뒷받침 한 줄 (25~45자)"}]
+  "blocks": [
+    {"angle":"감성·공감형","title":"이 블록을 한눈에 구분할 짧은 라벨 (10자 내외)","lines":["한 줄","한 줄","..."]}
+  ]
 }
-
-각 카테고리마다 3개씩 만들어. 서로 겹치지 않는 다양한 표현으로. price_defense와 value는 특히 공들여서, 고객이 "아, 비싼 게 맞구나" 하고 납득할 만큼 설득력 있게 써.`;
+각 블록의 "lines"는 화면에 한 줄씩 표시될 배열이야. 빈 문자열 ""을 넣으면 문단 사이 빈 줄로 표시돼 — 호흡을 끊을 때 활용해. 강조는 위 규칙대로 ***별세개*** 또는 __밑줄__로 표시해.`;
     }
 
     function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    // ***강조*** → 굵은 빨강, __밑줄__ → 밑줄
+    function fmt(s){
+      let t = esc(s);
+      t = t.replace(/\*\*\*(.+?)\*\*\*/g,'<strong class="em-red">$1</strong>');
+      t = t.replace(/__(.+?)__/g,'<span class="em-ul">$1</span>');
+      return t;
+    }
+    // 복사용 평문 (강조 기호 제거, 빈 줄 유지)
+    function plain(lines){
+      return (lines||[]).map(l=> String(l).replace(/\*\*\*(.+?)\*\*\*/g,'$1').replace(/__(.+?)__/g,'$1')).join('\n');
+    }
 
     function render(r){
-      let html = '<button type="button" class="hook-copyall" id="h-copyAll">📋 전체 후킹멘트 복사</button>';
-      CATS.forEach(cat=>{
-        const items = r[cat.key] || [];
-        if(!items.length) return;
-        html += `<div class="hook-cat">
-          <div class="hook-cat-head"><span class="hc-emoji">${cat.emoji}</span><span class="hc-name">${cat.name}</span><span class="hc-desc">${cat.desc}</span></div>
-          <div class="hook-cat-body">${items.map(it=>
-            `<div class="hook-line"><div class="hl-text">${esc(it.text)}${it.sub?`<span class="hl-sub">${esc(it.sub)}</span>`:''}</div><button type="button" class="hl-copy">복사</button></div>`
-          ).join('')}</div>
+      const blocks = r.blocks || [];
+      if(!blocks.length){ page.innerHTML = '<div style="padding:40px;text-align:center;color:var(--sage);">생성된 블록이 없어요. 다시 시도해보세요.</div>'; return; }
+      let html = '<div class="hook-note">💡 각 블록을 통째로 복사해서 상세페이지에 그대로 쓰세요. <b>굵은 빨강</b>·<u>밑줄</u>은 강조 추천 위치예요.</div>';
+      blocks.forEach((b,i)=>{
+        html += `<div class="story-block">
+          <div class="story-head"><span class="sb-angle">${esc(b.angle||'')}</span>${b.title?`<span class="sb-title">${esc(b.title)}</span>`:''}<button type="button" class="sb-copy">복사</button></div>
+          <div class="story-body">${(b.lines||[]).map(l=> l==='' ? '<div class="sb-gap"></div>' : `<div class="sb-line">${fmt(l)}</div>`).join('')}</div>
         </div>`;
       });
       page.innerHTML = html;
 
-      // 개별 복사
-      page.querySelectorAll('.hl-copy').forEach(b=>{
-        b.addEventListener('click', ()=>{
-          const line = b.closest('.hook-line');
-          const text = line.querySelector('.hl-text').childNodes[0].textContent.trim();
-          const sub = line.querySelector('.hl-sub');
-          const full = sub ? `${text}\n${sub.textContent}` : text;
-          navigator.clipboard.writeText(full).then(()=>{
-            b.textContent='✓ 복사됨'; b.classList.add('copied');
-            setTimeout(()=>{ b.textContent='복사'; b.classList.remove('copied'); }, 1500);
+      page.querySelectorAll('.sb-copy').forEach((btn,idx)=>{
+        btn.addEventListener('click', ()=>{
+          navigator.clipboard.writeText(plain(blocks[idx].lines)).then(()=>{
+            btn.textContent='✓ 복사됨'; btn.classList.add('copied');
+            setTimeout(()=>{ btn.textContent='복사'; btn.classList.remove('copied'); }, 1500);
           });
-        });
-      });
-      // 전체 복사
-      const copyAll = document.getElementById('h-copyAll');
-      if(copyAll) copyAll.addEventListener('click', ()=>{
-        const lines = [];
-        CATS.forEach(cat=>{
-          const items = r[cat.key]||[];
-          if(!items.length) return;
-          lines.push(`[${cat.name}]`);
-          items.forEach(it=>{ lines.push(`  ${it.text}`); if(it.sub) lines.push(`    ${it.sub}`); });
-          lines.push('');
-        });
-        navigator.clipboard.writeText(lines.join('\n')).then(()=>{
-          copyAll.textContent='✓ 전체 복사됨'; copyAll.classList.add('copied');
-          setTimeout(()=>{ copyAll.textContent='📋 전체 후킹멘트 복사'; copyAll.classList.remove('copied'); }, 1500);
         });
       });
     }
@@ -2834,7 +2819,7 @@ ${field.schema}`;
       errBox.style.display='none';
       btn.disabled=true; btn.classList.add('loading'); btn.querySelector('.btn-text').textContent='생성 중...';
       empty.style.display='none'; page.style.display='block';
-      page.innerHTML = '<div style="padding:40px; text-align:center; color:var(--sage);"><span class="skel" style="width:60%; height:1.4em;">&nbsp;</span></div>';
+      page.innerHTML = '<div style="padding:50px;text-align:center;color:var(--sage);"><span class="skel" style="width:70%;height:1.5em;">&nbsp;</span><br><br><span class="skel" style="width:50%;height:1.5em;">&nbsp;</span></div>';
       try{
         const r = await callClaudeJSON(buildPrompt(inp));
         render(r);
